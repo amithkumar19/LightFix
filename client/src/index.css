@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply font-sans antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-lime ring-offset-2 ring-offset-white; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:opacity-60 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-lime text-navy hover:brightness-95; }
+  .btn-secondary { @apply btn bg-navy text-white hover:bg-blue; }
+  .btn-outline { @apply btn border border-navy/15 text-navy hover:bg-navy/5; }
+  .input { @apply w-full rounded-lg border border-navy/15 bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-tgrey/70 focus:border-blue; }
+  .label { @apply mb-1.5 block text-sm font-medium text-navy; }
+  .card { @apply rounded-2xl bg-white shadow-soft border border-navy/5; }
+  .muted { @apply text-tgrey; }
+}
+
+/* subtle reveal */
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.show { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

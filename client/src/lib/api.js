@@ -1,0 +1,20 @@
+import axios from "axios";
+
+export const api = axios.create({
+  baseURL: "/api",
+  withCredentials: true,
+});
+
+// Attach CSRF token for state-changing requests (double-submit cookie)
+api.interceptors.request.use((config) => {
+  const method = (config.method || "get").toLowerCase();
+  if (["post", "put", "patch", "delete"].includes(method)) {
+    const m = document.cookie.match(/(?:^|; )ritvya_csrf=([^;]+)/);
+    if (m) config.headers["x-csrf-token"] = decodeURIComponent(m[1]);
+  }
+  return config;
+});
+
+export function errMsg(e, fallback = "Something went wrong.") {
+  return e?.response?.data?.error || e?.message || fallback;
+}
