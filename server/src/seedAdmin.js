@@ -10,7 +10,7 @@ const password = process.env.ADMIN_PASSWORD || "ChangeMe!12345";
 async function main() {
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) { console.log("Admin already exists:", email); return; }
-  await prisma.user.create({ data: { name, email, passwordHash: await argon2.hash(password), role: "ADMIN" } });
+  await prisma.user.create({ data: { name, email, passwordHash: await argon2.hash(password, { type: argon2.argon2id }), role: "ADMIN" } });
   console.log("Admin created:", email);
 }
 main().finally(() => prisma.$disconnect());

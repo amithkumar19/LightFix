@@ -13,30 +13,39 @@ enum Role {
   WORKER
 }
 
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+}
+
 enum ComplaintStatus {
   REPORTED
   VERIFIED
   ASSIGNED
   IN_PROGRESS
+  RESOLUTION_SUBMITTED
   RESOLVED
   REJECTED
 }
 
 model User {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  phone        String?
-  passwordHash String
-  role         Role      @default(CITIZEN)
-  isActive     Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  sessions     Session[]
-  complaints   Complaint[] @relation("CitizenComplaints")
-  assignments  Complaint[] @relation("WorkerAssignments")
+  id            String               @id @default(cuid())
+  name          String
+  email         String               @unique
+  phone         String?
+  passwordHash  String
+  role          Role                 @default(CITIZEN)
+  isActive      Boolean              @default(true)
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  sessions      Session[]
+  complaints    Complaint[]          @relation("CitizenComplaints")
+  assignments   Complaint[]          @relation("WorkerAssignments")
   statusUpdates ComplaintStatusLog[] @relation("StatusBy")
-  resetTokens  PasswordResetToken[]
+  resetTokens   PasswordResetToken[]
+  notifications Notification[]
+  auditLogs     AuditLog[]           @relation("AdminActions")
 }
 
 model Session {
@@ -47,57 +56,87 @@ model Session {
   csrfToken String
   expiresAt DateTime
   createdAt DateTime @default(now())
+
   @@index([userId])
 }
 
 model PasswordResetToken {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash String   @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
   expiresAt DateTime
   usedAt    DateTime?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 }
 
 model Complaint {
-  id            String          @id @default(cuid())
-  trackingCode  String          @unique
-  citizenId     String
-  citizen       User            @relation("CitizenComplaints", fields: [citizenId], references: [id])
-  workerId      String?
-  worker        User?           @relation("WorkerAssignments", fields: [workerId], references: [id])
-  title         String
-  description   String
-  address       String
-  landmark      String?
-  latitude      Float?
-  longitude     Float?
-  photoUrl      String?
-  status        ComplaintStatus @default(REPORTED)
-  priority      String          @default("NORMAL") // LOW, NORMAL, HIGH
-  adminNote     String?
-  resolutionNote String?
+  id                 String               @id @default(cuid())
+  trackingCode       String               @unique
+  citizenId          String
+  citizen            User                 @relation("CitizenComplaints", fields: [citizenId], references: [id])
+  workerId           String?
+  worker             User?                @relation("WorkerAssignments", fields: [workerId], references: [id])
+  title              String
+  description        String
+  address            String
+  landmark           String?
+  latitude           Float?
+  longitude          Float?
+  photoUrl           String?
+  faultType          String?
+  status             ComplaintStatus      @default(REPORTED)
+  priority           Priority             @default(NORMAL)
+  adminNote          String?
+  resolutionNote     String?
   resolutionPhotoUrl String?
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  resolvedAt    DateTime?
-  logs          ComplaintStatusLog[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  resolvedAt         DateTime?
+  logs               ComplaintStatusLog[]
+
   @@index([citizenId])
   @@index([workerId])
   @@index([status])
 }
 
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  href      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  admin      User     @relation("AdminActions", fields: [adminId], references: [id])
+  action     String
+  targetType String?
+  targetId   String? // generic: complaint/user IDs are not FK-constrained
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([adminId, createdAt])
+}
+
 model ComplaintStatusLog {
-  id          String          @id @default(cuid())
+  id          String           @id @default(cuid())
   complaintId String
-  complaint   Complaint       @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  complaint   Complaint        @relation(fields: [complaintId], references: [id], onDelete: Cascade)
   fromStatus  ComplaintStatus?
   toStatus    ComplaintStatus
   note        String?
   byUserId    String?
-  byUser      User?           @relation("StatusBy", fields: [byUserId], references: [id])
-  createdAt   DateTime        @default(now())
+  byUser      User?            @relation("StatusBy", fields: [byUserId], references: [id])
+  createdAt   DateTime         @default(now())
+
   @@index([complaintId])
 }
 

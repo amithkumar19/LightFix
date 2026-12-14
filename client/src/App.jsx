@@ -21,13 +21,26 @@ import CitizenDashboard from "./pages/citizen/Dashboard";
 import ReportIssue from "./pages/citizen/ReportIssue";
 import MyComplaints from "./pages/citizen/MyComplaints";
 import ComplaintDetail from "./pages/citizen/ComplaintDetail";
+import CitizenNotifications from "./pages/citizen/Notifications";
+import CitizenProfile from "./pages/citizen/Profile";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminComplaints from "./pages/admin/Complaints";
 import AdminComplaintDetail from "./pages/admin/ComplaintDetail";
+import AdminMap from "./pages/admin/Map";
 import AdminWorkers from "./pages/admin/Workers";
+import AdminAssignments from "./pages/admin/Assignments";
+import AdminUsers from "./pages/admin/Users";
+import AdminAnalytics from "./pages/admin/Analytics";
+import AdminDepartments from "./pages/admin/Departments";
+import AdminNotifications from "./pages/admin/Notifications";
+import AdminSettings from "./pages/admin/Settings";
 import WorkerDashboard from "./pages/worker/Dashboard";
 import WorkerTasks from "./pages/worker/Tasks";
 import WorkerTaskDetail from "./pages/worker/TaskDetail";
+import WorkerNavigation from "./pages/worker/Navigation";
+import WorkerCompleted from "./pages/worker/Completed";
+import WorkerNotifications from "./pages/worker/Notifications";
+import WorkerProfile from "./pages/worker/Profile";
 
 function AuthedRedirect({ children }) {
   const { user, loading } = useAuth();
@@ -61,6 +74,8 @@ export default function App() {
         <Route path="report" element={<ReportIssue />} />
         <Route path="complaints" element={<MyComplaints />} />
         <Route path="complaints/:id" element={<ComplaintDetail />} />
+        <Route path="notifications" element={<CitizenNotifications />} />
+        <Route path="profile" element={<CitizenProfile />} />
         <Route index element={<Navigate to="dashboard" replace />} />
       </Route>
 
@@ -68,7 +83,14 @@ export default function App() {
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="complaints" element={<AdminComplaints />} />
         <Route path="complaints/:id" element={<AdminComplaintDetail />} />
+        <Route path="map" element={<AdminMap />} />
         <Route path="workers" element={<AdminWorkers />} />
+        <Route path="assignments" element={<AdminAssignments />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route path="analytics" element={<AdminAnalytics />} />
+        <Route path="departments" element={<AdminDepartments />} />
+        <Route path="notifications" element={<AdminNotifications />} />
+        <Route path="settings" element={<AdminSettings />} />
         <Route index element={<Navigate to="dashboard" replace />} />
       </Route>
 
@@ -76,6 +98,11 @@ export default function App() {
         <Route path="dashboard" element={<WorkerDashboard />} />
         <Route path="tasks" element={<WorkerTasks />} />
         <Route path="tasks/:id" element={<WorkerTaskDetail />} />
+        <Route path="navigation" element={<WorkerNavigation />} />
+        <Route path="repair/:id" element={<WorkerTaskDetail />} />
+        <Route path="completed" element={<WorkerCompleted />} />
+        <Route path="profile" element={<WorkerProfile />} />
+        <Route path="notifications" element={<WorkerNotifications />} />
         <Route index element={<Navigate to="dashboard" replace />} />
       </Route>
     </Routes>

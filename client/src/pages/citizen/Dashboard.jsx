@@ -1,46 +1,42 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FilePlus2, ListChecks, Lightbulb, ArrowRight } from "lucide-react";
+import { FilePlus2, ListChecks, Lightbulb, ArrowRight, Clock3, Wrench, CircleCheck, Bell } from "lucide-react";
 import { api } from "../../lib/api";
 import { StatusBadge } from "../../components/StatusBadge";
 import { useAuth } from "../../lib/auth";
 
+const statusLabel = { REPORTED:"Pending", VERIFIED:"Verified", ASSIGNED:"Assigned", IN_PROGRESS:"In progress", RESOLUTION_SUBMITTED:"Submitted", RESOLVED:"Resolved", REJECTED:"Rejected" };
+
 export default function CitizenDashboard() {
   const { user } = useAuth();
   const [items, setItems] = useState([]);
-  useEffect(() => { api.get("/complaints/mine").then(r=>setItems(r.data.complaints)).catch(()=>{}); }, []);
-  const open = items.filter(c=>!["RESOLVED","REJECTED"].includes(c.status)).length;
-  const done = items.filter(c=>c.status==="RESOLVED").length;
-
+  const [notes, setNotes] = useState([]);
+  useEffect(() => {
+    api.get("/complaints/mine").then(r=>setItems(r.data.complaints)).catch(()=>{});
+    api.get("/citizen/notifications").then(r=>setNotes(r.data.notifications.slice(0,4))).catch(()=>{});
+  }, []);
+  const count = (s) => items.filter(c=>c.status===s).length;
+  const pending = count("REPORTED") + count("VERIFIED") + count("ASSIGNED");
+  const inProgress = count("IN_PROGRESS") + count("RESOLUTION_SUBMITTED");
+  const resolved = count("RESOLVED");
+  const cards = [
+    { label:"Total complaints", value:items.length, icon:ListChecks, cls:"text-navy" },
+    { label:"Pending", value:pending, icon:Clock3, cls:"text-blue" },
+    { label:"In progress", value:inProgress, icon:Wrench, cls:"text-amber-600" },
+    { label:"Resolved", value:resolved, icon:CircleCheck, cls:"text-success" },
+  ];
   return (
     <div className="max-w-6xl">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="text-3xl font-extrabold">Hello, {user?.name?.split(" ")[0]}</h1><p className="muted mt-1">Here is what is happening with your reports.</p></div>
-        <Link to="/citizen/report" className="btn-primary"><FilePlus2 size={18}/>Report a streetlight</Link>
-      </div>
-      <div className="grid sm:grid-cols-3 gap-5 mt-8">
-        <div className="card p-6"><div className="text-3xl font-extrabold">{items.length}</div><div className="text-sm muted mt-1">Total reports</div></div>
-        <div className="card p-6"><div className="text-3xl font-extrabold text-blue">{open}</div><div className="text-sm muted mt-1">Open reports</div></div>
-        <div className="card p-6"><div className="text-3xl font-extrabold text-success">{done}</div><div className="text-sm muted mt-1">Resolved</div></div>
-      </div>
-      <div className="mt-8 grid lg:grid-cols-3 gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wide text-lime-700">Client Portal</p><h1 className="text-3xl font-extrabold">Welcome, {user?.name?.split(" ")[0]}</h1><p className="muted mt-1">Track your reports and see the latest progress.</p></div><Link to="/citizen/report" className="btn-primary"><FilePlus2 size={18}/>Quick report</Link></div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">{cards.map((c,i)=><div key={i} className="card p-6 flex items-start justify-between"><div><div className={`text-3xl font-extrabold ${c.cls}`}>{c.value}</div><div className="text-sm muted mt-1">{c.label}</div></div><c.icon className={c.cls} size={22}/></div>)}</div>
+      <div className="mt-6 grid lg:grid-cols-3 gap-6">
         <div className="card p-6 lg:col-span-2">
-          <div className="flex items-center justify-between mb-4"><h2 className="font-bold">Recent reports</h2><Link to="/citizen/complaints" className="text-sm text-blue font-semibold hover:underline">View all</Link></div>
-          {items.length===0 ? <div className="text-center py-10 muted"><Lightbulb className="mx-auto mb-3 text-lime-700" size={32}/><p className="text-sm">No reports yet. Notice a faulty streetlight?</p><Link to="/citizen/report" className="btn-primary mt-4 inline-flex">Report now <ArrowRight size={16}/></Link></div> : (
-            <div className="divide-y divide-navy/5">
-              {items.slice(0,5).map(c=>(
-                <Link key={c.id} to={`/citizen/complaints/${c.id}`} className="flex items-center gap-4 py-3 hover:bg-bg/60 rounded-lg px-2 -mx-2 transition">
-                  <div className="flex-1 min-w-0"><div className="font-medium truncate text-sm">{c.title}</div><div className="text-xs muted mt-0.5">{c.address}</div></div>
-                  <StatusBadge status={c.status}/>
-                </Link>
-              ))}
-            </div>
-          )}
+          <div className="flex items-center justify-between mb-4"><h2 className="font-bold">Recent complaints</h2><Link to="/citizen/complaints" className="text-sm text-blue font-semibold hover:underline">View all</Link></div>
+          {items.length===0 ? <div className="text-center py-10 muted"><Lightbulb className="mx-auto mb-3 text-lime-700" size={32}/><p className="text-sm">No reports yet. Notice a faulty streetlight?</p><Link to="/citizen/report" className="btn-primary mt-4 inline-flex">Report now <ArrowRight size={16}/></Link></div> : <div className="divide-y divide-navy/5">{items.slice(0,6).map(c=><Link key={c.id} to={`/citizen/complaints/${c.id}`} className="flex items-center gap-4 py-3 px-2 -mx-2 hover:bg-bg/60 rounded-lg transition"><div className="flex-1 min-w-0"><div className="font-medium truncate text-sm">{c.title}</div><div className="text-xs muted mt-0.5">{c.trackingCode} · {c.address}</div></div><StatusBadge status={c.status}/></Link>)}</div>}
         </div>
-        <div className="card p-6">
-          <h2 className="font-bold flex items-center gap-2"><ListChecks size={18}/>Quick tip</h2>
-          <p className="muted text-sm mt-3 leading-relaxed">Include a clear photo and an accurate location when you report. It helps administrators verify and assign the right worker faster.</p>
-          <Link to="/how-it-works" className="text-sm text-blue font-semibold hover:underline inline-block mt-4">Learn how it works</Link>
+        <div className="space-y-6">
+          <div className="card p-6"><h2 className="font-bold flex items-center gap-2"><Bell size={18}/>Notifications</h2>{notes.length===0?<p className="muted text-sm mt-3">Nothing new.</p>:<div className="mt-3 divide-y divide-navy/5">{notes.map(n=><div key={n.id} className="py-2"><div className="text-sm font-medium">{n.title}</div><div className="text-xs muted">{n.body}</div></div>)}</div>}<Link to="/citizen/notifications" className="text-sm text-blue font-semibold hover:underline mt-4 inline-block">All notifications</Link></div>
+          <div className="card p-6"><h2 className="font-bold">Complaint activity</h2><p className="muted text-sm mt-2">Each complaint keeps a full status timeline. Open a report to see who verified, assigned, and repaired it.</p></div>
         </div>
       </div>
     </div>

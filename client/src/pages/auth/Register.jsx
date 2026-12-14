@@ -25,6 +25,7 @@ export default function Register() {
   const score = strength(form.password);
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
     if (form.password !== form.confirm) { toast.error("Passwords do not match."); return; }
     setBusy(true);
     try { await register({ name:form.name, email:form.email, phone:form.phone, password:form.password }); toast.success("Account created. Start by reporting a streetlight."); nav("/citizen/dashboard", {replace:true}); }

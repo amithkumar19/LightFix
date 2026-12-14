@@ -6,7 +6,7 @@ import { AppError } from "./error.js";
 const COOKIE = "ritvya_session";
 const isProd = process.env.NODE_ENV === "production";
 
-export async function hashPassword(pw) { return argon2.hash(pw); }
+export async function hashPassword(pw) { return argon2.hash(pw, { type: argon2.argon2id }); }
 export async function verifyPassword(hash, pw) { return argon2.verify(hash, pw); }
 
 export async function createSession(res, userId) {

@@ -13,7 +13,7 @@ Smart civic tech platform for reporting, tracking, assigning, and resolving faul
    - `cd server`
    - `npm install`
    - copy `.env.example` to `.env` and set `DATABASE_URL`, `CLIENT_ORIGIN`, `ADMIN_*`
-   - `npx prisma migrate dev --name init && npx prisma generate`
+   - `npx prisma migrate dev && npx prisma generate`
    - `npm run seed:admin`
    - `npm run dev` (http://localhost:4000)
 3. Frontend:
@@ -26,6 +26,11 @@ Smart civic tech platform for reporting, tracking, assigning, and resolving faul
 - Admin creates WORKER accounts from the admin dashboard.
 - Admin seed account: set ADMIN_EMAIL / ADMIN_PASSWORD in server/.env before `npm run seed:admin`.
 
+## Tests
+With the API running against a migrated database and the seed admin configured:
+`cd server && npm run test:smoke`
+The smoke test covers registration, duplicate email, session restore, admin/worker creation, complaint reporting, ownership checks, RBAC, valid status transitions, uploads, resolution verification, and logout. It creates its own accounts and one complaint.
+
 ## Operational note
 RITVYA does not automatically notify a government department and does not guarantee repairs. Actual response depends on the organization operating the platform. Public tracking shows only status data recorded on this platform.
 
@@ -36,5 +41,5 @@ RITVYA does not automatically notify a government department and does not guaran
 
 ## Deliberate simplifications (ceiling + upgrade)
 - `shortcut: local disk photo storage, adequate for single-instance dev/small deployments; upgrade to Cloudinary/multi-instance object storage before horizontal scaling.`
-- `shortcut: password reset link is server-logged, not emailed; wire an email provider before production use.`
-- `shortcut: no automated test suite here; add Vitest + supertest API tests and React Testing Library for the critical report/assign/resolve flow before large-team production.`
+- `shortcut: password reset tokens are stored but not delivered; no token is logged or returned. Wire an email provider before enabling password reset in production.`
+- `shortcut: smoke test uses fetch against a running API instead of a dedicated test database; use an isolated database because it creates real records.`
