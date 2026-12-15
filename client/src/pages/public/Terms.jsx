@@ -1,14 +1,47 @@
+﻿import { Link } from "react-router-dom";
+
+const UPDATED = "13 May 2026";
+function Section({ title, children }) { return <section className="space-y-3"><h2 className="text-xl font-bold text-navy">{title}</h2><div className="space-y-3 muted leading-relaxed">{children}</div></section>; }
+
 export default function Terms() {
   return (
     <div className="container-page py-16 max-w-3xl">
-      <h1 className="text-4xl font-extrabold">Terms of use</h1>
-      <p className="muted mt-2 text-sm">Last updated: {new Date().getFullYear()}</p>
-      <div className="prose prose-slate mt-8 space-y-5 muted leading-relaxed">
-        <p>RITVYA is a tool for reporting and tracking streetlight issues. Submit false or misleading reports is not permitted.</p>
-        <p>The platform does not automatically notify any government department, and it does not guarantee that a repair will be completed. Any operational commitment comes from the organization running RITVYA.</p>
-        <p>Administrators and workers must use their accounts responsibly and only access complaint data as needed for their role. All actions are recorded in status history.</p>
-        <p>Use of this platform is at your own risk. The operators are not liable for delays in response or decisions made by the responsible organization.</p>
+      <h1 className="text-4xl font-extrabold">Terms of Use</h1>
+      <p className="muted mt-2 text-sm">Last updated: {UPDATED}</p>
+      <p className="muted mt-6 leading-relaxed">These terms govern use of RITVYA, a streetlight issue reporting and tracking platform. By using RITVYA, you agree to use it lawfully and responsibly.</p>
+
+      <div className="mt-10 space-y-8">
+        <Section title="1. What RITVYA is">
+          <p>RITVYA helps people report streetlight issues, track status updates, and support maintenance workflows. RITVYA is not an official government portal and is not affiliated with any government department unless the actual operator clearly states otherwise.</p>
+        </Section>
+
+        <Section title="2. Your responsibilities">
+          <p>You must provide accurate information and use your own account. You must not submit false, misleading, duplicate, abusive, or malicious complaints. You must not upload illegal, harmful, or inappropriate images, or images unrelated to the reported issue.</p>
+          <p>You must not attempt unauthorized access, probe or exploit vulnerabilities, interfere with the service, misuse tracking codes, or access another person’s data. Tracking codes should be treated as confidential.</p>
+        </Section>
+
+        <Section title="3. Accounts and roles">
+          <p>Citizen accounts may be created through public registration. Administrator and maintenance-worker accounts are created/managed by authorized administrators only. Administrators and workers must access complaint data only for legitimate operational purposes and handle personal information responsibly.</p>
+        </Section>
+
+        <Section title="4. Reports and repairs">
+          <p>Submitting a report does not guarantee inspection, assignment, repair, or a specific response time. RITVYA does not automatically notify any government department. Any repair commitment or service obligation comes from the organization actually operating the platform, not from the software alone.</p>
+        </Section>
+
+        <Section title="5. Enforcement">
+          <p>The operator may restrict, suspend, or remove access for misuse, security risk, or violation of these terms, subject to applicable law and the operator’s policies. Important account and complaint actions may be recorded for accountability.</p>
+        </Section>
+
+        <Section title="6. Liability and availability">
+          <p>The platform is provided on an “as available” basis. To the extent permitted by applicable law, the operator is not responsible for losses caused by outages, incorrect user-submitted information, or delays/decisions by the organization responsible for repairs. These terms do not limit responsibilities that cannot be excluded under applicable law.</p>
+        </Section>
+
+        <Section title="7. Contact">
+          <p>Questions about these terms or the platform can be sent through the <Link to="/contact" className="text-blue font-semibold hover:underline">Contact page</Link>.</p>
+        </Section>
       </div>
+
+      <p className="mt-10 text-sm muted">See also: <Link to="/privacy" className="text-blue font-semibold hover:underline">Privacy Policy</Link>.</p>
     </div>
   );
 }

@@ -1,10 +1,12 @@
-import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lightbulb } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { errMsg } from "../../lib/api";
 import { useToast } from "../../components/Toast";
 import { roleHome } from "../../components/Protected";
+
+const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
 function strength(pw) {
   let s = 0;
@@ -19,19 +21,42 @@ export default function Register() {
   const { user, register } = useAuth();
   const nav = useNavigate();
   const toast = useToast();
-  const [form, setForm] = useState({ name:"", email:"", phone:"", password:"", confirm:"" });
+  const [form, setForm] = useState({ name:"", email:"", phone:"", password:"", confirm:"", acceptedTerms:false });
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setForm({...form, [k]:e.target.value});
+  const set = (k) => (e) => setForm({...form, [k]:e.target.type === "checkbox" ? e.target.checked : e.target.value});
   const score = strength(form.password);
+
+  useEffect(() => {
+    if (!siteKey || window.turnstile) return;
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    script.async = true;
+    script.defer = true;
+    document.body.appendChild(script);
+  }, []);
+
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
     if (form.password !== form.confirm) { toast.error("Passwords do not match."); return; }
+    if (!form.acceptedTerms) { toast.error("Please accept the Terms of Use and Privacy Policy."); return; }
+    const captchaToken = siteKey ? window.turnstile?.getResponse?.() : undefined;
+    if (siteKey && !captchaToken) { toast.error("Please complete the bot check."); return; }
     setBusy(true);
-    try { await register({ name:form.name, email:form.email, phone:form.phone, password:form.password }); toast.success("Account created. Start by reporting a streetlight."); nav("/citizen/dashboard", {replace:true}); }
-    catch (e) { toast.error(errMsg(e)); }
-    finally { setBusy(false); }
+    try {
+      const data = await register({ name:form.name, email:form.email, phone:form.phone, password:form.password, acceptedTerms:form.acceptedTerms, captchaToken });
+      if (data.verificationRequired) {
+        toast.success(data.verificationEmailSent ? "Check your email to verify your account." : "Account created. Contact the operator to verify your email.");
+        nav("/verify-email", {replace:true});
+      } else {
+        toast.success("Account created.");
+        nav("/citizen/dashboard", {replace:true});
+      }
+    } catch (e) {
+      window.turnstile?.reset?.();
+      toast.error(errMsg(e));
+    } finally { setBusy(false); }
   };
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
@@ -50,10 +75,15 @@ export default function Register() {
             <div className="text-xs muted mt-1">{score<3?"Use 8+ characters with upper/lowercase, a number, and a symbol.":"Good password strength."}</div>
           </div>
           <div><label className="label">Confirm password</label><input className="input" type={show?"text":"password"} value={form.confirm} onChange={set("confirm")} required minLength={8}/></div>
+          <label className="flex items-start gap-3 text-sm text-tgrey">
+            <input type="checkbox" className="mt-1 h-4 w-4 rounded border-navy/20" checked={form.acceptedTerms} onChange={set("acceptedTerms")} required />
+            <span>I agree to the <Link to="/terms" className="text-blue font-semibold hover:underline">Terms of Use</Link> and <Link to="/privacy" className="text-blue font-semibold hover:underline">Privacy Policy</Link>.</span>
+          </label>
+          {siteKey && <div className="cf-turnstile" data-sitekey={siteKey} data-theme="light" />}
           <button className="btn-primary w-full" disabled={busy}>{busy?"Creating...":"Create account"}</button>
           <p className="text-center text-sm muted">Already have an account? <Link to="/login" className="text-blue font-semibold hover:underline">Log in</Link></p>
         </form>
-        <p className="text-center text-xs muted mt-4">Admin and worker accounts are assigned by an administrator, not through public registration.</p>
+        <p className="text-center text-xs muted mt-4">Admin and worker accounts are assigned by an administrator, not through public registration. Email verification, bot checks and emailed password resets are enabled only when the operator configures them.</p>
       </div>
     </div>
   );

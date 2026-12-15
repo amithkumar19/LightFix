@@ -94,7 +94,7 @@ adminRouter.patch("/complaints/:id/assign", requireCsrf, validate(assignSchema),
   const updated = await prisma.$transaction([
     prisma.complaint.update({ where: { id: c.id }, data: { workerId, status: "ASSIGNED", logs: { create: { fromStatus: c.status, toStatus: "ASSIGNED", note: `Assigned to ${worker.name}.`, byUserId: req.user.id } } } }),
     audit(prisma, req.user.id, "WORKER_ASSIGNED", "Complaint", c.id, { workerId, trackingCode: c.trackingCode }),
-    notify(prisma, workerId, "New maintenance task", `${c.trackingCode} — ${c.title}`, `/worker/tasks/${c.id}`),
+    notify(prisma, workerId, "New maintenance task", `${c.trackingCode} - ${c.title}`, `/worker/tasks/${c.id}`),
     notify(prisma, c.citizen.id, "Worker assigned", `A maintenance worker has been assigned to ${c.trackingCode}.`, `/citizen/complaints/${c.id}`),
   ]);
   res.json({ complaint: updated[0] });
@@ -155,7 +155,7 @@ adminRouter.get("/analytics", asyncHandler(async (_req, res) => {
   res.json({ ...data, priority, fault });
 }));
 
-adminRouter.get("/notifications", asyncHandler(async (_req, res) => {
+adminRouter.get("/notifications", asyncHandler(async (req, res) => {
   const notifications = await prisma.notification.findMany({ where: { userId: req.user.id }, orderBy: { createdAt: "desc" }, take: 50 });
   res.json({ notifications });
 }));

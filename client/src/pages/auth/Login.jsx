@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, Lightbulb, ArrowRight, ShieldCheck, MapPin } from "lucide-react";
 import { useAuth } from "../../lib/auth";
@@ -82,6 +82,7 @@ export default function Login() {
               </button>
               <p className="text-center text-sm muted">New here? <Link to="/register" className="text-blue font-semibold hover:underline">Create an account</Link></p>
             </form>
+            <p className="text-xs muted mt-4 text-center">By using RITVYA you agree to the <Link to="/terms" className="text-blue font-semibold hover:underline">Terms</Link> and <Link to="/privacy" className="text-blue font-semibold hover:underline">Privacy Policy</Link>.</p>
           </div>
         </div>
       </div>

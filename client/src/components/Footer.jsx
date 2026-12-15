@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import { Lightbulb } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { roleHome } from "./Protected";
@@ -34,7 +34,7 @@ export function Footer() {
         </div>
         <div>
           <h4 className="font-semibold mb-3">For authorities & teams</h4>
-          <p className="text-sm text-white/70 leading-relaxed">RITVYA is designed to support maintenance workflows. Official adoption or response depends on the operating organization using the platform.</p>
+          <p className="text-sm text-white/70 leading-relaxed">RITVYA is designed to support maintenance workflows. Official adoption or response depends on the organization operating the platform.</p>
         </div>
       </div>
       <div className="border-t border-white/10">

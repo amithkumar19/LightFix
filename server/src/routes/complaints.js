@@ -7,12 +7,17 @@ import { asyncHandler, AppError } from "../middleware/error.js";
 import { requireAuth, requireRole, requireCsrf } from "../middleware/auth.js";
 import { trackingCode } from "../lib/crypto.js";
 import { notify } from "../lib/workflow.js";
-import { upload } from "../lib/upload.js";
+import { upload, saveApprovedImage, photoUrl } from "../lib/upload.js";
+import { requireEmailVerification } from "../lib/config.js";
 
 export const complaintRouter = Router();
 const body = (shape) => z.object({ body: z.object(shape), query: z.any(), params: z.any() });
-
-const photoUrl = (req) => req.file ? `/uploads/${req.file.filename}` : null;
+const writeLimiter = rateLimit({ windowMs: 60 * 60_000, max: 20, standardHeaders: true, legacyHeaders: false, handler: (_req, res) => res.status(429).json({ error: "Too many submissions. Try again later." }) });
+export const generalArea = (address) => {
+  const parts = String(address || "").split(",").map((s) => s.trim()).filter(Boolean);
+  // Only share a broad area. A single-line address may be a full street address, so do not reveal it.
+  return parts.length > 1 ? parts[parts.length - 1].replace(/^\d+\s*/, "") || "Area not specified" : "Area not specified";
+};
 
 const faultTypes = ["NOT_WORKING","FLICKERING","INTERMITTENT","DAMAGED_POLE","DAMAGED_FIXTURE","OTHER"];
 const createSchema = body({
@@ -25,7 +30,8 @@ const createSchema = body({
   longitude: z.coerce.number().min(-180).max(180).optional().or(z.literal("")),
 });
 
-complaintRouter.post("/", requireAuth, requireRole("CITIZEN"), requireCsrf, upload.single("photo"), validate(createSchema), asyncHandler(async (req, res) => {
+complaintRouter.post("/", requireAuth, requireRole("CITIZEN"), requireCsrf, writeLimiter, upload.single("photo"), validate(createSchema), saveApprovedImage, asyncHandler(async (req, res) => {
+  if (requireEmailVerification && !req.user.emailVerifiedAt) throw new AppError(403, "Verify your email before submitting a complaint.");
   const b = req.valid.body;
   const data = {
     trackingCode: trackingCode(),
@@ -43,7 +49,7 @@ complaintRouter.post("/", requireAuth, requireRole("CITIZEN"), requireCsrf, uplo
     data: { ...data, logs: { create: { toStatus: "REPORTED", byUserId: req.user.id, note: "Complaint reported." } } },
     select: { id: true, trackingCode: true, title: true, status: true, createdAt: true },
   });
-  await notify(prisma, req.user.id, "Complaint submitted", `${complaint.trackingCode} — ${complaint.title}`, `/citizen/complaints/${complaint.id}`);
+  await notify(prisma, req.user.id, "Complaint submitted", `${complaint.trackingCode} - ${complaint.title}`, `/citizen/complaints/${complaint.id}`);
   res.status(201).json({ complaint });
 }));
 
@@ -81,13 +87,24 @@ complaintRouter.post("/notifications/read", requireAuth, requireRole("CITIZEN"),
   res.json({ ok: true });
 }));
 
-// Public tracking: limited fields only, rate-limited
-complaintRouter.get("/track/:code", rateLimit({ windowMs: 60_000, max: 30 }), asyncHandler(async (req, res) => {
+// Public tracking: limited fields only, rate-limited. Code is treated as a secret.
+const trackingLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    console.warn("RITVYA: public tracking rate limit reached"); // no code, IP or personal data
+    res.status(429).json({ error: "Too many tracking attempts. Try again later." });
+  },
+});
+complaintRouter.get("/track/:code", trackingLimiter, asyncHandler(async (req, res) => {
   const code = String(req.params.code || "").trim().toUpperCase();
+  if (!/^RTV-[A-F0-9]{32}$/.test(code) && !/^RTV-\d{6}-[A-F0-9]{6}$/.test(code)) throw new AppError(404, "Tracking code not found or unavailable.");
   const c = await prisma.complaint.findUnique({
     where: { trackingCode: code },
-    select: { trackingCode: true, title: true, status: true, address: true, createdAt: true, updatedAt: true, resolvedAt: true, logs: { orderBy: { createdAt: "asc" }, select: { toStatus: true, note: true, createdAt: true } } },
+    select: { trackingCode: true, status: true, address: true, createdAt: true, updatedAt: true, resolvedAt: true, logs: { orderBy: { createdAt: "asc" }, select: { toStatus: true, createdAt: true } } },
   });
-  if (!c) throw new AppError(404, "No complaint found for this tracking code.");
-  res.json({ complaint: c });
+  if (!c) throw new AppError(404, "Tracking code not found or unavailable.");
+  res.json({ complaint: { trackingCode: c.trackingCode, status: c.status, generalArea: generalArea(c.address), createdAt: c.createdAt, updatedAt: c.updatedAt, resolvedAt: c.resolvedAt, logs: c.logs } });
 }));

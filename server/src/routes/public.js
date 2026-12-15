@@ -4,8 +4,15 @@ import rateLimit from "express-rate-limit";
 import { prisma } from "../lib/prisma.js";
 import { validate, zStr } from "../middleware/validate.js";
 import { asyncHandler } from "../middleware/error.js";
+import { emailConfigured, requireEmailVerification, captchaConfigured } from "../lib/config.js";
 
 export const publicRouter = Router();
+
+publicRouter.get("/config", (_req, res) => res.json({ config: {
+  emailVerificationRequired: requireEmailVerification && emailConfigured,
+  captchaRequired: captchaConfigured,
+  passwordResetEmailEnabled: emailConfigured,
+} }));
 
 publicRouter.get("/stats", asyncHandler(async (_req, res) => {
   const [total, resolved, inProgress] = await Promise.all([
