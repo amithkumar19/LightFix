@@ -10,19 +10,27 @@ L.Icon.Default.mergeOptions({
   shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
+const pulseIcon = L.divIcon({
+  className: "",
+  html: '<span class="map-pin"><span class="map-pin-dot"></span></span>',
+  iconSize: [18, 18],
+  iconAnchor: [9, 9],
+});
+
 function ClickHandler({ onPick }) {
   useMapEvents({ click(e) { onPick(e.latlng.lat, e.latlng.lng); } });
   return null;
 }
 
 export function LeafletMap({ lat, lng, onPick }) {
-  const has = lat != null && lng != null;
+  const has = lat != null && lng != null && lat !== "" && lng !== "" && !Number.isNaN(Number(lat)) && !Number.isNaN(Number(lng));
+  const pos = has ? [Number(lat), Number(lng)] : null;
   return (
-    <div className="h-64 rounded-xl overflow-hidden border border-navy/10 z-0">
-      <MapContainer center={has ? [lat, lng] : [20.5937, 78.9629]} zoom={has ? 15 : 4} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
+    <div className="h-64 rounded-2xl overflow-hidden border border-navy/10 z-0 shadow-soft">
+      <MapContainer center={pos || [20.5937, 78.9629]} zoom={pos ? 15 : 4} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
         <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <ClickHandler onPick={onPick} />
-        {has && <Marker position={[lat, lng]} />}
+        {pos && <Marker position={pos} icon={pulseIcon} />}
       </MapContainer>
     </div>
   );

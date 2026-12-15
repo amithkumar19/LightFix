@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom";
 import { Lightbulb } from "lucide-react";
+import { useAuth } from "../lib/auth";
+import { roleHome } from "./Protected";
 
 export function Footer() {
+  const { user } = useAuth();
   return (
     <footer className="bg-navy text-white mt-16">
       <div className="container-page py-12 grid gap-10 md:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2 font-extrabold text-lg">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-lime text-navy"><Lightbulb size={18} /></span>
+          <Link to={user ? roleHome(user.role) : "/"} className="inline-flex items-center gap-2 font-extrabold text-lg group">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-lime text-navy transition-transform duration-200 group-hover:scale-105 group-active:scale-95"><Lightbulb size={18} /></span>
             RITVYA
-          </div>
+          </Link>
           <p className="mt-3 text-sm text-white/70 leading-relaxed">Report. Track. Illuminate. A civic platform for organized streetlight issue reporting and resolution.</p>
         </div>
         <div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export function useReveal() {
+export function useReveal(delay = 0) {
   const ref = useRef(null);
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -12,10 +12,10 @@ export function useReveal() {
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  return { ref, className: `reveal ${show ? "show" : ""}` };
+  return { ref, className: `reveal ${show ? "show" : ""}`, style: delay ? { transitionDelay: `${delay}ms` } : undefined };
 }
 
-export function Reveal({ children, className = "" }) {
-  const r = useReveal();
-  return <div ref={r.ref} className={`${r.className} ${className}`}>{children}</div>;
+export function Reveal({ children, className = "", delay = 0 }) {
+  const r = useReveal(delay);
+  return <div ref={r.ref} className={`${r.className} ${className}`} style={r.style}>{children}</div>;
 }

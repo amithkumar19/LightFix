@@ -19,9 +19,9 @@ export function NotificationList({ base = "/citizen" }) {
   return (
     <div className="card divide-y divide-navy/5 overflow-hidden">
       <div className="flex justify-end p-3 bg-bg/50"><button onClick={markRead} className="btn-outline text-xs"><CheckCheck size={15}/>Mark all read</button></div>
-      {items.map(n => (
-        <Link key={n.id} to={n.href || "#"} className={`block px-5 py-4 hover:bg-bg/60 transition ${n.isRead ? "" : "bg-blue/[0.03]"}`}>
-          <div className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${n.isRead ? "bg-navy/20" : "bg-lime"}`}/><span className="font-semibold text-sm">{n.title}</span><span className="text-xs muted ml-auto">{new Date(n.createdAt).toLocaleString()}</span></div>
+      {items.map((n, i) => (
+        <Link key={n.id} to={n.href || "#"} className={`block px-5 py-4 hover:bg-navy/[0.03] transition-all duration-200 animate-fade-in ${n.isRead ? "" : "bg-blue/[0.03]"}`} style={{animationDelay:`${Math.min(i,8)*25}ms`}}>
+          <div className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${n.isRead ? "bg-navy/20" : "bg-lime shadow-[0_0_0_3px_rgba(199,243,107,0.18)]"}`}/><span className="font-semibold text-sm">{n.title}</span><span className="text-xs muted ml-auto">{new Date(n.createdAt).toLocaleString()}</span></div>
           <p className="text-sm muted mt-1">{n.body}</p>
         </Link>
       ))}

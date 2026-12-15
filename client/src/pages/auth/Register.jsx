@@ -4,6 +4,7 @@ import { Eye, EyeOff, Lightbulb } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { errMsg } from "../../lib/api";
 import { useToast } from "../../components/Toast";
+import { roleHome } from "../../components/Protected";
 
 function strength(pw) {
   let s = 0;
@@ -15,7 +16,7 @@ function strength(pw) {
 }
 
 export default function Register() {
-  const { register } = useAuth();
+  const { user, register } = useAuth();
   const nav = useNavigate();
   const toast = useToast();
   const [form, setForm] = useState({ name:"", email:"", phone:"", password:"", confirm:"" });
@@ -36,7 +37,7 @@ export default function Register() {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-navy text-lime mx-auto"><Lightbulb/></span>
+          <Link to={user ? roleHome(user.role) : "/"} className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-navy text-lime mx-auto transition-transform duration-200 hover:scale-105 active:scale-95"><Lightbulb/></Link>
           <h1 className="text-2xl font-extrabold mt-4">Create your account</h1>
           <p className="muted text-sm mt-1">Citizen accounts can report and track streetlight issues.</p>
         </div>

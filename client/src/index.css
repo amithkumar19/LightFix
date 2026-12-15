@@ -4,26 +4,72 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply font-sans antialiased; }
+  body { @apply font-sans antialiased bg-bg text-navy; }
   :focus-visible { @apply outline-none ring-2 ring-lime ring-offset-2 ring-offset-white; }
 }
 
 @layer components {
   .container-page { @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:opacity-60 disabled:cursor-not-allowed; }
-  .btn-primary { @apply btn bg-lime text-navy hover:brightness-95; }
-  .btn-secondary { @apply btn bg-navy text-white hover:bg-blue; }
-  .btn-outline { @apply btn border border-navy/15 text-navy hover:bg-navy/5; }
-  .input { @apply w-full rounded-lg border border-navy/15 bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-tgrey/70 focus:border-blue; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all duration-200 ease-out disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]; }
+  .btn-primary { @apply btn bg-lime text-navy hover:brightness-95 shadow-[0_4px_14px_rgba(199,243,107,0.25)] hover:shadow-[0_6px_20px_rgba(199,243,107,0.35)] hover:-translate-y-0.5; }
+  .btn-secondary { @apply btn bg-navy text-white hover:bg-blue shadow-soft hover:-translate-y-0.5; }
+  .btn-outline { @apply btn border border-navy/15 text-navy hover:bg-navy/5 hover:border-navy/25; }
+  .input { @apply w-full rounded-xl border border-navy/15 bg-white/90 px-3.5 py-2.5 text-sm text-navy placeholder:text-tgrey/70 focus:border-blue focus:bg-white transition-all duration-200; }
   .label { @apply mb-1.5 block text-sm font-medium text-navy; }
-  .card { @apply rounded-2xl bg-white shadow-soft border border-navy/5; }
+  .card { @apply rounded-2xl bg-white/90 backdrop-blur-sm shadow-soft border border-navy/[0.06] transition-all duration-300; }
   .muted { @apply text-tgrey; }
 }
 
-/* subtle reveal */
-.reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+/* reveal */
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1); }
 .reveal.show { opacity: 1; transform: none; }
+
+/* page + micro animations */
+.page-enter { animation: pageIn .35s cubic-bezier(.22,1,.36,1); }
+@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-fade-in { animation: fadeIn .2s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.animate-rise { animation: riseIn .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.animate-pop { animation: popIn .5s cubic-bezier(.22,1,.36,1) both; }
+@keyframes popIn { 0% { opacity: 0; transform: scale(.85); } 60% { transform: scale(1.03); } 100% { opacity: 1; transform: scale(1); } }
+.float-slow { animation: floatY 6s ease-in-out infinite; }
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.glow-pulse { animation: glowPulse 3s ease-in-out infinite; }
+@keyframes glowPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(199,243,107,0.0), 0 0 40px rgba(199,243,107,0.15); } 50% { box-shadow: 0 0 0 8px rgba(199,243,107,0.0), 0 0 70px rgba(199,243,107,0.30); } }
+.marker-pulse { position: relative; }
+.marker-pulse::after { content:""; position:absolute; inset:-8px; border-radius:9999px; background:rgba(199,243,107,0.25); animation: markerPulse 2.2s ease-out infinite; z-index:-1; }
+@keyframes markerPulse { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(1.8); opacity: 0; } }
+.nav-indicator { animation: navIn .25s cubic-bezier(.22,1,.36,1); transform-origin: left; }
+@keyframes navIn { from { transform: scaleX(0); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }
+
+/* ambient hero particles */
+.hero-particles { background-image: radial-gradient(rgba(199,243,107,0.35) 1px, transparent 1px), radial-gradient(rgba(255,255,255,0.18) 1px, transparent 1px); background-size: 120px 120px, 80px 80px; background-position: 0 0, 40px 40px; animation: drift 18s linear infinite; }
+@keyframes drift { from { background-position: 0 0, 40px 40px; } to { background-position: 120px 60px, -40px 100px; } }
+.hero-sheen { background: linear-gradient(120deg, rgba(199,243,107,0.08), transparent 35%, rgba(35,57,91,0.25), transparent 70%, rgba(199,243,107,0.06)); background-size: 200% 200%; animation: sheen 10s ease-in-out infinite; }
+@keyframes sheen { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+/* interactive surfaces */
+.hover-lift { transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease; }
+.hover-lift:hover { transform: translateY(-4px); box-shadow: 0 14px 36px rgba(16,29,53,0.12); }
+.glass { background: rgba(255,255,255,0.72); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.45); }
+
+/* table rows */
+.table-row-hover { transition: background-color .18s ease, transform .18s ease; }
+.table-row-hover:hover { background: rgba(16,29,53,0.025); }
+
+/* leaflet marker pulse (subtle) */
+.leaflet-marker-icon { filter: drop-shadow(0 6px 8px rgba(16,29,53,0.25)); }
+.leaflet-container { font-family: inherit; }
+
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
+  .page-enter, .animate-fade-in, .animate-rise, .animate-pop, .float-slow, .glow-pulse, .marker-pulse::after, .nav-indicator, .hero-particles, .hero-sheen { animation: none !important; }
+  .hover-lift:hover { transform: none; }
   * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* map marker */
+.map-pin { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
+.map-pin-dot { width: 12px; height: 12px; border-radius: 9999px; background: #C7F36B; border: 2px solid #101D35; box-shadow: 0 0 0 4px rgba(199,243,107,0.22), 0 6px 14px rgba(16,29,53,0.28); }
+.map-pin::after { content:""; position:absolute; inset:-8px; border-radius:9999px; background: rgba(199,243,107,0.28); animation: markerPulse 2.2s ease-out infinite; }

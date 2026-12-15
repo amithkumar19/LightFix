@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Users, Plus, X } from "lucide-react";
 import { api, errMsg } from "../../lib/api";
 import { useToast } from "../../components/Toast";
@@ -20,7 +20,7 @@ export default function AdminWorkers() {
   return (
     <div className="max-w-5xl">
       <div className="flex items-end justify-between gap-4"><div><h1 className="text-3xl font-extrabold">Maintenance workers</h1><p className="muted mt-1">Create worker accounts and view their assigned load.</p></div><button className="btn-primary" onClick={()=>setShow(!show)}><Plus size={18}/>Add worker</button></div>
-      {show && <form onSubmit={create} className="card p-6 mt-6 grid sm:grid-cols-2 gap-4">
+      {show && <form onSubmit={create} className="card p-6 mt-6 grid sm:grid-cols-2 gap-4 animate-fade-in">
         <div><label className="label">Name</label><input className="input" value={form.name} onChange={set("name")} required minLength={2}/></div>
         <div><label className="label">Email</label><input className="input" type="email" value={form.email} onChange={set("email")} required/></div>
         <div><label className="label">Phone</label><input className="input" value={form.phone} onChange={set("phone")}/></div>
@@ -29,8 +29,8 @@ export default function AdminWorkers() {
       </form>}
       <div className="card mt-6 overflow-hidden">
         {workers.length===0 ? <div className="p-12 text-center muted"><Users className="mx-auto mb-3" size={32}/>No worker accounts yet.</div> : (
-          <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-bg text-tgrey text-xs uppercase tracking-wide"><tr><th className="text-left px-5 py-3">Name</th><th className="text-left px-5 py-3">Email</th><th className="text-left px-5 py-3">Phone</th><th className="text-left px-5 py-3">Tasks</th><th className="text-left px-5 py-3">Status</th></tr></thead>
-          <tbody className="divide-y divide-navy/5">{workers.map(w=>(<tr key={w.id} className="hover:bg-bg/60"><td className="px-5 py-4 font-medium">{w.name}</td><td className="px-5 py-4 muted">{w.email}</td><td className="px-5 py-4 muted">{w.phone||"—"}</td><td className="px-5 py-4 font-bold">{w._count?.assignments ?? 0}</td><td className="px-5 py-4"><span className={`text-xs font-semibold ${w.isActive?"text-success":"text-danger"}`}>{w.isActive?"Active":"Inactive"}</span></td></tr>))}</tbody></table></div>
+          <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-bg/70 text-tgrey text-xs uppercase tracking-wide"><tr><th className="text-left px-5 py-3">Name</th><th className="text-left px-5 py-3">Email</th><th className="text-left px-5 py-3">Phone</th><th className="text-left px-5 py-3">Tasks</th><th className="text-left px-5 py-3">Status</th></tr></thead>
+          <tbody className="divide-y divide-navy/5">{workers.map(w=>(<tr key={w.id} className="table-row-hover"><td className="px-5 py-4 font-medium">{w.name}</td><td className="px-5 py-4 muted">{w.email}</td><td className="px-5 py-4 muted">{w.phone||"-"}</td><td className="px-5 py-4 font-bold">{w._count?.assignments ?? 0}</td><td className="px-5 py-4"><span className={`text-xs font-semibold ${w.isActive?"text-success":"text-danger"}`}>{w.isActive?"Active":"Inactive"}</span></td></tr>))}</tbody></table></div>
         )}
       </div>
     </div>
