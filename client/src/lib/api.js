@@ -1,18 +1,32 @@
+
 import axios from "axios";
 
-const configuredBase = (import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const configuredBase = (
+  import.meta.env.VITE_API_URL ||
+  import.meta.env.VITE_API_BASE_URL ||
+  ""
+).replace(/\/$/, "");
+
 export const api = axios.create({
   baseURL: configuredBase ? `${configuredBase}/api` : "/api",
   withCredentials: true,
 });
 
-// Attach CSRF token for state-changing requests (double-submit cookie)
+// Store the CSRF token returned by the backend.
+let csrfToken = null;
+
+export function setCsrfToken(token) {
+  csrfToken = token || null;
+}
+
 api.interceptors.request.use((config) => {
   const method = (config.method || "get").toLowerCase();
-  if (["post", "put", "patch", "delete"].includes(method)) {
-    const m = document.cookie.match(/(?:^|; )ritvya_csrf=([^;]+)/);
-    if (m) config.headers["x-csrf-token"] = decodeURIComponent(m[1]);
+
+  if (["post", "put", "patch", "delete"].includes(method) && csrfToken) {
+    config.headers = config.headers || {};
+    config.headers["x-csrf-token"] = csrfToken;
   }
+
   return config;
 });
 
