@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
 import { prisma } from "../lib/prisma.js";
@@ -19,6 +19,7 @@ const limiter = (max, message = "Too many attempts. Try again later.") => rateLi
   handler: (_req, res) => res.status(429).json({ error: message }),
 });
 const safeUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role, emailVerified: Boolean(u.emailVerifiedAt) });
+const clientOrigin = () => (process.env.CLIENT_ORIGIN || "http://localhost:5173").split(",")[0].trim().replace(/\/$/, "");
 
 authRouter.use(limiter(30));
 
@@ -39,7 +40,7 @@ async function issueVerificationEmail(user) {
   if (!requireEmailVerification) return false;
   const token = randomToken(32);
   await prisma.emailVerificationToken.create({ data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
-  const link = `${process.env.CLIENT_ORIGIN || "http://localhost:5173"}/verify-email?token=${token}`;
+  const link = `${clientOrigin()}/verify-email?token=${token}`;
   try {
     await sendMail({ to: user.email, subject: "Verify your RITVYA email", text: `Verify your email: ${link}\nThis link expires in 24 hours.` });
     return true;
@@ -137,7 +138,7 @@ authRouter.post("/forgot-password", limiter(3), validate(body({ email: z.string(
   if (user && user.isActive) {
     const token = randomToken(32);
     await prisma.passwordResetToken.create({ data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + 60 * 60 * 1000) } });
-    const link = `${process.env.CLIENT_ORIGIN || "http://localhost:5173"}/reset-password?token=${token}`;
+    const link = `${clientOrigin()}/reset-password?token=${token}`;
     try {
       await sendMail({ to: user.email, subject: "Reset your RITVYA password", text: `Reset your password: ${link}\nThis link expires in 1 hour. If you did not request this, ignore this email.` });
     } catch {

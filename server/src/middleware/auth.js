@@ -8,7 +8,7 @@ const isProd = process.env.NODE_ENV === "production";
 const cookieBase = {
   path: "/",
   secure: isProd,
-  sameSite: process.env.COOKIE_SAME_SITE || "lax",
+  sameSite: (process.env.COOKIE_SAME_SITE || (isProd ? "none" : "lax")).toLowerCase(),
   ...(process.env.COOKIE_DOMAIN ? { domain: process.env.COOKIE_DOMAIN } : {}),
 };
 

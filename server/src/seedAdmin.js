@@ -1,4 +1,4 @@
-﻿import "dotenv/config";
+import "dotenv/config";
 import argon2 from "argon2";
 import { PrismaClient } from "@prisma/client";
 
@@ -11,12 +11,13 @@ async function main() {
   if (!email || !password || password.length < 12) {
     throw new Error("Set ADMIN_EMAIL and a strong ADMIN_PASSWORD (12+ chars) before seeding an admin.");
   }
-  const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) {
-    await prisma.user.update({ where: { email }, data: { passwordHash, role: "ADMIN", isActive: true } });
-    console.log("Admin password updated:", email);
+    // Never overwrite an existing admin password; only ensure role/active.
+    await prisma.user.update({ where: { email }, data: { role: "ADMIN", isActive: true, name } });
+    console.log("Admin account exists (password unchanged):", email);
   } else {
+    const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
     await prisma.user.create({ data: { name, email, passwordHash, role: "ADMIN" } });
     console.log("Admin created:", email);
   }

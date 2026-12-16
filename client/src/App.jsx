@@ -35,6 +35,7 @@ import AdminAnalytics from "./pages/admin/Analytics";
 import AdminDepartments from "./pages/admin/Departments";
 import AdminNotifications from "./pages/admin/Notifications";
 import AdminSettings from "./pages/admin/Settings";
+import AdminMessages from "./pages/admin/Messages";
 import WorkerDashboard from "./pages/worker/Dashboard";
 import WorkerTasks from "./pages/worker/Tasks";
 import WorkerTaskDetail from "./pages/worker/TaskDetail";
@@ -92,7 +93,7 @@ export default function App() {
         <Route path="analytics" element={<AdminAnalytics />} />
         <Route path="departments" element={<AdminDepartments />} />
         <Route path="notifications" element={<AdminNotifications />} />
-        <Route path="settings" element={<AdminSettings />} />
+        <Route path="messages" element={<AdminMessages />} />`n        <Route path="settings" element={<AdminSettings />} />
         <Route index element={<Navigate to="dashboard" replace />} />
       </Route>
 

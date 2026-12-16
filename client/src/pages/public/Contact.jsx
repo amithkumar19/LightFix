@@ -1,16 +1,33 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, errMsg } from "../../lib/api";
 import { useToast } from "../../components/Toast";
+
+const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
 export default function Contact() {
   const toast = useToast();
   const [form, setForm] = useState({ name:"", email:"", subject:"", message:"" });
   const [busy, setBusy] = useState(false);
+  const [captchaRequired, setCaptchaRequired] = useState(Boolean(siteKey));
   const set = (k) => (e) => setForm({...form, [k]: e.target.value});
+  useEffect(() => { api.get("/public/config").then((r) => setCaptchaRequired(Boolean(siteKey) || Boolean(r.data?.config?.captchaRequired))).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!captchaRequired || window.turnstile) return;
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    script.async = true; script.defer = true; document.body.appendChild(script);
+  }, [captchaRequired]);
   const submit = async (e) => {
     e.preventDefault(); setBusy(true);
-    try { await api.post("/public/contact", form); toast.success("Message sent. We will get back to you."); setForm({name:"",email:"",subject:"",message:""}); }
-    catch (e) { toast.error(errMsg(e)); }
+    try {
+      const captchaToken = captchaRequired ? window.turnstile?.getResponse?.() : undefined;
+      if (captchaRequired && !captchaToken) { toast.error(siteKey ? "Please complete the bot check." : "Bot check is required but not configured. Contact the administrator."); return; }
+      await api.post("/public/contact", { ...form, captchaToken });
+      toast.success("Message sent. We will get back to you.");
+      setForm({name:"",email:"",subject:"",message:""});
+      window.turnstile?.reset?.();
+    }
+    catch (e) { window.turnstile?.reset?.(); toast.error(errMsg(e)); }
     finally { setBusy(false); }
   };
   return (
@@ -24,6 +41,7 @@ export default function Contact() {
         </div>
         <div><label className="label">Subject</label><input className="input" value={form.subject} onChange={set("subject")} required minLength={3}/></div>
         <div><label className="label">Message</label><textarea className="input min-h-32" value={form.message} onChange={set("message")} required minLength={10}/></div>
+        {captchaRequired && <div className="cf-turnstile" data-sitekey={siteKey} data-theme="light" />}
         <button className="btn-primary justify-self-start" disabled={busy}>{busy?"Sending...":"Send message"}</button>
       </form>
       <p className="text-xs muted mt-4">For issues with a specific streetlight, use the report flow instead of this form.</p>

@@ -1,6 +1,6 @@
-﻿import { Link, NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
-import { Lightbulb, LayoutDashboard, FilePlus2, ListChecks, Users, Wrench, LogOut, Menu, X, Map, UserRound, Bell, ClipboardList, MapPinned, Settings, BarChart3, Building2 } from "lucide-react";
+import { Lightbulb, LayoutDashboard, FilePlus2, ListChecks, Users, Wrench, LogOut, Menu, X, Map, UserRound, Bell, ClipboardList, MapPinned, Settings, BarChart3, Building2, Inbox } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { roleHome } from "../components/Protected";
 
@@ -22,6 +22,7 @@ const menus = {
     { to: "/admin/analytics", label: "Analytics", icon: BarChart3 },
     { to: "/admin/departments", label: "Departments", icon: Building2 },
     { to: "/admin/notifications", label: "Notifications", icon: Bell },
+    { to: "/admin/messages", label: "Contact messages", icon: Inbox },
     { to: "/admin/settings", label: "Settings", icon: Settings },
   ]},
   WORKER: { name: "Maintenance Portal", items: [

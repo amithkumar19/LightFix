@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { validate, zStr } from "../middleware/validate.js";
@@ -168,6 +168,17 @@ adminRouter.post("/notifications/read", requireCsrf, asyncHandler(async (req, re
 adminRouter.get("/audit", asyncHandler(async (_req, res) => {
   const logs = await prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 50, include: { admin: { select: { name: true } } } });
   res.json({ logs });
+}));
+
+adminRouter.get("/messages", asyncHandler(async (_req, res) => {
+  const messages = await prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
+  res.json({ messages });
+}));
+
+adminRouter.patch("/messages/:id/read", requireCsrf, validate(body({ isRead: z.boolean() })), asyncHandler(async (req, res) => {
+  const msg = await prisma.contactMessage.update({ where: { id: req.params.id }, data: { isRead: req.valid.body.isRead } }).catch(() => null);
+  if (!msg) throw new AppError(404, "Message not found.");
+  res.json({ message: msg });
 }));
 
 adminRouter.get("/settings", asyncHandler(async (_req, res) => {
