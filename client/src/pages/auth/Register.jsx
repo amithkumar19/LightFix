@@ -5,6 +5,7 @@ import { useAuth } from "../../lib/auth";
 import { api, errMsg } from "../../lib/api";
 import { useToast } from "../../components/Toast";
 import { roleHome } from "../../components/Protected";
+import { resolveCaptchaMode } from "../../lib/captcha";
 
 const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
@@ -24,27 +25,34 @@ export default function Register() {
   const [form, setForm] = useState({ name:"", email:"", phone:"", password:"", confirm:"", acceptedTerms:false });
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [captchaRequired, setCaptchaRequired] = useState(Boolean(siteKey));
+  const [captchaMode, setCaptchaMode] = useState("unknown");
   const set = (k) => (e) => setForm({...form, [k]:e.target.type === "checkbox" ? e.target.checked : e.target.value});
   const score = strength(form.password);
+  const showCaptcha = captchaMode === "required";
+  const captchaBlocked = captchaMode === "misconfigured" || captchaMode === "unknown";
 
-  useEffect(() => { api.get("/public/config").then((r) => setCaptchaRequired(Boolean(siteKey) || Boolean(r.data?.config?.captchaRequired))).catch(() => {}); }, []);
   useEffect(() => {
-    if (!captchaRequired || window.turnstile) return;
+    api.get("/public/config")
+      .then((r) => setCaptchaMode(resolveCaptchaMode({ backendRequired: Boolean(r.data?.config?.captchaRequired), siteKeyPresent: Boolean(siteKey) })))
+      .catch(() => setCaptchaMode("unknown"));
+  }, []);
+  useEffect(() => {
+    if (!showCaptcha || window.turnstile) return;
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
     script.async = true;
     script.defer = true;
     document.body.appendChild(script);
-  }, [captchaRequired]);
+  }, [showCaptcha]);
 
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
     if (form.password !== form.confirm) { toast.error("Passwords do not match."); return; }
     if (!form.acceptedTerms) { toast.error("Please accept the Terms of Use and Privacy Policy."); return; }
-    const captchaToken = captchaRequired ? window.turnstile?.getResponse?.() : undefined;
-    if (captchaRequired && !captchaToken) { toast.error(siteKey ? "Please complete the bot check." : "Bot check is required but not configured. Contact the administrator."); return; }
+    if (captchaBlocked) { toast.error(captchaMode === "misconfigured" ? "Bot check is required but not configured. Contact the administrator." : "Could not load bot-check configuration. Please try again."); return; }
+    const captchaToken = showCaptcha ? window.turnstile?.getResponse?.() : undefined;
+    if (showCaptcha && !captchaToken) { toast.error("Please complete the bot check."); return; }
     setBusy(true);
     try {
       const data = await register({ name:form.name, email:form.email, phone:form.phone, password:form.password, acceptedTerms:form.acceptedTerms, captchaToken });
@@ -81,7 +89,7 @@ export default function Register() {
             <input type="checkbox" className="mt-1 h-4 w-4 rounded border-navy/20" checked={form.acceptedTerms} onChange={set("acceptedTerms")} required />
             <span>I agree to the <Link to="/terms" className="text-blue font-semibold hover:underline">Terms of Use</Link> and <Link to="/privacy" className="text-blue font-semibold hover:underline">Privacy Policy</Link>.</span>
           </label>
-          {captchaRequired && <div className="cf-turnstile" data-sitekey={siteKey} data-theme="light" />}
+          {showCaptcha && <div className="cf-turnstile" data-sitekey={siteKey} data-theme="light" />}
           <button className="btn-primary w-full" disabled={busy}>{busy?"Creating...":"Create account"}</button>
           <p className="text-center text-sm muted">Already have an account? <Link to="/login" className="text-blue font-semibold hover:underline">Log in</Link></p>
         </form>
