@@ -7,7 +7,7 @@ const configuredBase = (
   ""
 ).replace(/\/$/, "");
 
-export const api = axios.create({
+export const api = axios.create({ 
   baseURL: configuredBase ? `${configuredBase}/api` : "/api",
   withCredentials: true,
 });
